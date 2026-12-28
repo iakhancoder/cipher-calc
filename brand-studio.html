@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NEXMARKORA CIPHER 🗝️ — Brand Template Studio</title>
+<style>
+  :root { --bg:#0a0d12; --panel:#10151e; --hdr:#161e2c; --bdr:#2a364a; --emer:#10b981; --blue:#3b82f6; --gold:#f59e0b; --txt:#f1f5f9; --muted:#94a3b8; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  body { background:var(--bg); color:var(--txt); padding:20px; display:flex; justify-content:center; }
+  .wrap { width:100%; max-width:960px; }
+  .card { background:var(--panel); border:1px solid var(--bdr); border-radius:14px; padding:18px; margin-bottom:16px; }
+  h1 { font-size:20px; color:var(--emer); margin-bottom:6px; }
+  p.sub { color:var(--muted); font-size:13px; line-height:1.5; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-top:14px; }
+  .drop { background:#0d121a; border:1px dashed var(--gold); border-radius:12px; padding:14px; }
+  .drop h3 { font-size:14px; color:var(--gold); margin-bottom:6px; }
+  .drop small { display:block; color:var(--muted); font-size:12px; margin-bottom:10px; line-height:1.4; }
+  input[type="file"] { width:100%; color:var(--txt); font-size:12px; margin-bottom:10px; }
+  canvas { width:100%; border-radius:8px; border:1px solid var(--bdr); background:#000; display:block; margin-bottom:10px; }
+  button { width:100%; padding:10px; border:none; border-radius:8px; background:var(--emer); color:#042f2e; font-weight:800; font-size:13px; cursor:pointer; }
+  button.sec { background:var(--blue); color:#fff; }
+  button:disabled { background:#334155; color:#94a3b8; cursor:not-allowed; }
+  code { background:#0d121a; padding:2px 6px; border-radius:5px; color:var(--gold); font-size:12px; }
+  ol { margin-left:18px; margin-top:8px; font-size:13px; color:var(--muted); line-height:1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>CIPHER 🗝️ — Brand Logo &amp; Poster Template Studio</h1>
+    <p class="sub">Upload your existing <b>NEXMARKORA</b> brand logo or custom poster backgrounds (.PNG / .JPG) below. This studio converts them into exact 24-bit MT5-native <code>.bmp</code> assets that <b>CIPHER_Telegram_Bridge v2.00</b> automatically syncs from your GitHub repo and stamps onto every Entry Chart, Before/After review, Saturday Mindset poster, and Sunday Weekly Report.</p>
+  </div>
+
+  <div class="grid">
+    <div class="drop">
+      <h3>1. Header Brand Logo (brand_logo.bmp)</h3>
+      <small>Stamps into the top-left header of ALL Entry charts, Before/After reviews, and Weekend posters. Auto-fitted to <code>220 × 44 px</code>.</small>
+      <input type="file" id="fLogo" accept="image/*" />
+      <canvas id="cLogo" width="220" height="44"></canvas>
+      <button id="dLogo" disabled>⬇️ Download brand_logo.bmp</button>
+    </div>
+
+    <div class="drop">
+      <h3>2. Saturday Mindset BG (sat_template.bmp)</h3>
+      <small>Optional custom background canvas for Saturday 9 PM BD Mindset posters. Auto-cropped to <code>900 × 640 px</code> (readable overlay renders cleanly on top).</small>
+      <input type="file" id="fSat" accept="image/*" />
+      <canvas id="cSat" width="900" height="640"></canvas>
+      <button id="dSat" class="sec" disabled>⬇️ Download sat_template.bmp</button>
+    </div>
+
+    <div class="drop">
+      <h3>3. Weekly Report BG (weekly_template.bmp)</h3>
+      <small>Optional custom background canvas for Sunday 8 PM BD Weekly Report posters. Auto-cropped to <code>900 × 740 px</code>.</small>
+      <input type="file" id="fWk" accept="image/*" />
+      <canvas id="cWk" width="900" height="740"></canvas>
+      <button id="dWk" class="sec" disabled>⬇️ Download weekly_template.bmp</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3 style="color:var(--emer);font-size:15px">How to Sync With GitHub (1 Minute)</h3>
+    <ol>
+      <li>Download <code>brand_logo.bmp</code> (and optional <code>sat_template.bmp</code> / <code>weekly_template.bmp</code>) above.</li>
+      <li>Open your GitHub repo <code>github.com/iakhancoder/cipher-calc</code> → create a <code>brand/</code> folder and upload the <code>.bmp</code> files inside <code>brand/</code>.</li>
+      <li>In MT5 <code>Tools → Options → Expert Advisors</code>, add <code>https://raw.githubusercontent.com</code> next to <code>https://api.telegram.org</code>.</li>
+      <li>Click <b>SYNC BRAND</b> on the <code>CIPHER_Telegram_Bridge</code> panel — your real logo &amp; templates immediately stamp onto every Telegram image! <i>(Or copy the .bmp files directly into <code>MQL5\Files\CIPHER_Brand\</code>.)</i></li>
+    </ol>
+  </div>
+</div>
+
+<script>
+function canvasTo24BitBmpBlob(canvas) {
+  const w = canvas.width, h = canvas.height;
+  const ctx = canvas.getContext('2d');
+  const rgba = ctx.getImageData(0, 0, w, h).data;
+  const rowStride = Math.floor((w * 3 + 3) / 4) * 4;
+  const imgSize = rowStride * h;
+  const fileSize = 54 + imgSize;
+  const buf = new ArrayBuffer(fileSize);
+  const dv = new DataView(buf);
+  const bytes = new Uint8Array(buf);
+
+  dv.setUint8(0, 0x42); dv.setUint8(1, 0x4D);
+  dv.setUint32(2, fileSize, true);
+  dv.setUint32(10, 54, true);
+  dv.setUint32(14, 40, true);
+  dv.setInt32(18, w, true);
+  dv.setInt32(22, h, true);
+  dv.setUint16(26, 1, true);
+  dv.setUint16(28, 24, true);
+  dv.setUint32(34, imgSize, true);
+
+  for (let y = 0; y < h; y++) {
+    const srcY = h - 1 - y;
+    const dstRow = 54 + y * rowStride;
+    for (let x = 0; x < w; x++) {
+      const si = (srcY * w + x) * 4;
+      const di = dstRow + x * 3;
+      bytes[di]     = rgba[si + 2];
+      bytes[di + 1] = rgba[si + 1];
+      bytes[di + 2] = rgba[si];
+    }
+  }
+  return new Blob([buf], { type: 'image/bmp' });
+}
+
+function bindUploader(inputId, canvasId, btnId, outName, coverMode, bgHex) {
+  const inp = document.getElementById(inputId);
+  const cvs = document.getElementById(canvasId);
+  const btn = document.getElementById(btnId);
+  const ctx = cvs.getContext('2d');
+  ctx.fillStyle = bgHex; ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+  inp.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => {
+      ctx.fillStyle = bgHex;
+      ctx.fillRect(0, 0, cvs.width, cvs.height);
+      const scale = coverMode
+        ? Math.max(cvs.width / img.width, cvs.height / img.height)
+        : Math.min(cvs.width / img.width, cvs.height / img.height);
+      const dw = img.width * scale, dh = img.height * scale;
+      const dx = (cvs.width - dw) / 2, dy = (cvs.height - dh) / 2;
+      ctx.drawImage(img, dx, dy, dw, dh);
+      btn.disabled = false;
+    };
+    img.src = URL.createObjectURL(file);
+  };
+
+  btn.onclick = () => {
+    const blob = canvasTo24BitBmpBlob(cvs);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = outName;
+    a.click();
+  };
+}
+
+bindUploader('fLogo', 'cLogo', 'dLogo', 'brand_logo.bmp',      false, '#161e2c');
+bindUploader('fSat',  'cSat',  'dSat',  'sat_template.bmp',    true,  '#0a0d12');
+bindUploader('fWk',   'cWk',   'dWk',   'weekly_template.bmp', true,  '#0a0d12');
+</script>
+</body>
+</html>

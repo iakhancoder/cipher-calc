@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>NEXMARKORA CIPHER 🗝️ — Exact Lot Size Calculator</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0a0d12; --panel: #10151e; --hdr: #161e2c; --bdr: #2a364a;
+    --emer: #10b981; --blue: #3b82f6; --gold: #f59e0b; --red: #ef4444;
+    --txt: #f1f5f9; --muted: #94a3b8; --dim: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--txt); min-height: 100vh; padding: 14px; display: flex; justify-content: center; }
+  .wrap { width: 100%; max-width: 440px; }
+  .card { background: var(--panel); border: 1px solid var(--bdr); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .brand { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .brand h1 { font-size: 16px; letter-spacing: 0.5px; color: var(--emer); }
+  .brand span { font-size: 11px; color: var(--muted); background: var(--hdr); padding: 4px 8px; border-radius: 99px; border: 1px solid var(--bdr); }
+  .sig-bar { display: flex; align-items: center; justify-content: space-between; background: var(--hdr); border: 1px solid var(--bdr); border-radius: 10px; padding: 10px 12px; }
+  .sym { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+  .badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 8px; }
+  .badge.buy { background: rgba(16,185,129,0.18); color: var(--emer); border: 1px solid var(--emer); }
+  .badge.sell { background: rgba(239,68,68,0.18); color: var(--red); border: 1px solid var(--red); }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; font-size: 12px; }
+  .meta-box { background: #0d121a; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; }
+  .meta-box small { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; margin-bottom: 2px; }
+  .meta-box strong { font-size: 13px; color: var(--txt); }
+  label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+  input[type="number"], input[type="text"] {
+    width: 100%; background: #0d121a; border: 1px solid var(--bdr); color: var(--txt);
+    font-size: 17px; font-weight: 700; padding: 10px 12px; border-radius: 10px; outline: none;
+  }
+  input:focus { border-color: var(--emer); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    flex: 1; min-width: 54px; text-align: center; background: var(--hdr); border: 1px solid var(--bdr);
+    color: var(--txt); font-size: 12px; font-weight: 700; padding: 7px 6px; border-radius: 8px; cursor: pointer;
+  }
+  .chip.active, .chip:active { background: var(--emer); color: #052e16; border-color: var(--emer); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  .seg button {
+    background: var(--hdr); border: 1px solid var(--bdr); color: var(--muted);
+    font-size: 12px; font-weight: 700; padding: 8px; border-radius: 8px; cursor: pointer;
+  }
+  .seg button.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .result-box {
+    text-align: center; background: linear-gradient(145deg, #0d1f1a, #10151e);
+    border: 1px solid var(--emer); border-radius: 14px; padding: 16px 12px;
+  }
+  .result-box.warn { background: linear-gradient(145deg, #271318, #10151e); border-color: var(--red); }
+  .lot-val { font-size: 40px; font-weight: 900; color: var(--emer); line-height: 1.1; margin: 4px 0; }
+  .result-box.warn .lot-val { font-size: 24px; color: var(--red); }
+  .sub-stats { display: flex; justify-content: space-around; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; }
+  .sub-stats div small { display: block; color: var(--muted); font-size: 10px; }
+  .sub-stats div strong { font-size: 14px; color: var(--gold); }
+  .copy-btn {
+    width: 100%; margin-top: 12px; padding: 11px; border: none; border-radius: 10px;
+    background: var(--emer); color: #042f2e; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .copy-btn:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
+  .proj { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+  .p-cell { background: #0d121a; border: 1px solid #1e293b; border-radius: 8px; padding: 7px 4px; text-align: center; }
+  .p-cell small { display: block; color: var(--muted); font-size: 10px; }
+  .p-cell strong { font-size: 12px; color: var(--emer); }
+  details { margin-top: 8px; }
+  summary { font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+  .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .edit-grid input { font-size: 14px; padding: 8px; }
+  .foot { text-align: center; font-size: 11px; color: var(--dim); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="brand">
+      <h1>CIPHER 🗝️ LOT CALCULATOR</h1>
+      <span>0-Overshoot Guard</span>
+    </div>
+    <div class="sig-bar">
+      <div>
+        <div class="sym" id="uiSym">US30</div>
+        <div style="font-size:11px;color:var(--muted)" id="uiMeta">L4+L5 ProtRet • PowerHours</div>
+      </div>
+      <div class="badge buy" id="uiDir">BUY SIGNAL</div>
+    </div>
+    <div class="meta">
+      <div class="meta-box"><small>Entry Price</small><strong id="uiEnt">49120.00</strong></div>
+      <div class="meta-box"><small>Causal Stop Loss</small><strong id="uiSL" style="color:var(--red)">48950.00</strong></div>
+      <div class="meta-box"><small>Risk / 1.00 Lot</small><strong id="uiR1" style="color:var(--gold)">$170.00</strong></div>
+      <div class="meta-box"><small>Min 0.01 Lot Risk</small><strong id="uiR001">$1.70</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label for="inpBal">Your Account Balance ($)</label>
+    <input type="number" id="inpBal" value="1000" min="10" step="10" inputmode="decimal" />
+    <div class="chips" id="balChips">
+      <div class="chip" data-bal="100">$100</div>
+      <div class="chip" data-bal="500">$500</div>
+      <div class="chip" data-bal="1000">$1K</div>
+      <div class="chip" data-bal="10000">$10K</div>
+      <div class="chip" data-bal="100000">$100K</div>
+    </div>
+
+    <div style="margin-top:14px">
+      <label>Risk Input Mode</label>
+      <div class="seg">
+        <button id="btnModePct" class="active">Risk % of Balance</button>
+        <button id="btnModeUsd">Fixed $ Risk</button>
+      </div>
+      <input type="number" id="inpRisk" value="1" min="0.01" step="0.1" inputmode="decimal" />
+      <div class="chips" id="riskChips"></div>
+    </div>
+  </div>
+
+  <div class="card result-box" id="resBox">
+    <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.6px">EXACT ZERO-OVERSHOOT LOT SIZE</div>
+    <div class="lot-val" id="outLot">0.05 LOTS</div>
+    <div style="font-size:12px;color:var(--muted)" id="outNote">Strictly floored to broker step — never overshoots your risk</div>
+    <div class="sub-stats">
+      <div><small>Target Risk</small><strong id="outTgt">$10.00</strong></div>
+      <div><small>Actual Risk</small><strong id="outAct">$8.50</strong></div>
+      <div><small>Actual %</small><strong id="outPct">0.85%</strong></div>
+    </div>
+    <button class="copy-btn" id="btnCopy">📋 COPY LOT SIZE (0.05)</button>
+  </div>
+
+  <div class="card">
+    <label>Projected Profit (At Your Exact Lot Size)</label>
+    <div class="proj" id="projGrid"></div>
+    <details>
+      <summary>⚙️ Manual Override (Edit Risk/1-Lot, Min Lot, Step)</summary>
+      <div class="edit-grid">
+        <div><label>Risk / 1.00 Lot ($)</label><input type="number" id="ovR1" step="0.01" /></div>
+        <div><label>Min Lot</label><input type="number" id="ovMin" step="0.01" /></div>
+        <div><label>Volume Step</label><input type="number" id="ovStep" step="0.01" /></div>
+        <div><label>Symbol</label><input type="text" id="ovSym" /></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="foot">NEXMARKORA (Next Market Aura) • CIPHER Zero-Overshoot Engine</div>
+</div>
+
+<script>
+(function() {
+  if (window.Telegram && window.Telegram.WebApp) {
+    try { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } catch(e) {}
+  }
+
+  const q = new URLSearchParams(window.location.search);
+  const state = {
+    sym:  q.get('sym')  || 'US30',
+    dir:  (q.get('dir') || 'BUY').toUpperCase(),
+    ent:  q.get('ent')  || '49120.00',
+    sl:   q.get('sl')   || '48950.00',
+    r1:   parseFloat(q.get('r1'))   || 170.00,
+    min:  parseFloat(q.get('min'))  || 0.01,
+    step: parseFloat(q.get('step')) || 0.01,
+    stp:  q.get('stp')  || 'Verified CTL Setup',
+    sess: q.get('sess') || 'Active Session',
+    mode: localStorage.getItem('nex_calc_mode') || 'pct'
+  };
+
+  const elBal = document.getElementById('inpBal');
+  const elRisk = document.getElementById('inpRisk');
+  const elOvR1 = document.getElementById('ovR1');
+  const elOvMin = document.getElementById('ovMin');
+  const elOvStep = document.getElementById('ovStep');
+  const elOvSym = document.getElementById('ovSym');
+
+  const savedBal = localStorage.getItem('nex_calc_bal');
+  const savedRiskPct = localStorage.getItem('nex_calc_rpct') || '0.20';
+  const savedRiskUsd = localStorage.getItem('nex_calc_rusd') || '20';
+  if (savedBal) elBal.value = savedBal;
+  elRisk.value = (state.mode === 'pct') ? savedRiskPct : savedRiskUsd;
+
+  elOvR1.value = state.r1.toFixed(2);
+  elOvMin.value = state.min.toFixed(2);
+  elOvStep.value = state.step.toFixed(2);
+  elOvSym.value = state.sym;
+
+  function renderChips() {
+    const box = document.getElementById('riskChips');
+    const vals = (state.mode === 'pct') ? [0.15, 0.2, 0.5, 1, 2] : [10, 25, 50, 100, 200];
+    box.innerHTML = vals.map(v =>
+      `<div class="chip" data-r="${v}">${state.mode === 'pct' ? v + '%' : '$' + v}</div>`
+    ).join('');
+    box.querySelectorAll('.chip').forEach(c => {
+      c.onclick = () => { elRisk.value = c.dataset.r; recalc(); };
+    });
+    document.getElementById('btnModePct').classList.toggle('active', state.mode === 'pct');
+    document.getElementById('btnModeUsd').classList.toggle('active', state.mode === 'usd');
+  }
+
+  let currentLotStr = '';
+  function recalc() {
+    const bal  = Math.max(0, parseFloat(elBal.value) || 0);
+    const rv   = Math.max(0, parseFloat(elRisk.value) || 0);
+    const r1   = Math.max(0.0001, parseFloat(elOvR1.value) || state.r1);
+    const minL = Math.max(0.001, parseFloat(elOvMin.value) || state.min);
+    const stpL = Math.max(0.001, parseFloat(elOvStep.value) || state.step);
+    const sym  = (elOvSym.value || state.sym).trim();
+
+    localStorage.setItem('nex_calc_bal', elBal.value);
+    localStorage.setItem('nex_calc_mode', state.mode);
+    if (state.mode === 'pct') localStorage.setItem('nex_calc_rpct', elRisk.value);
+    else localStorage.setItem('nex_calc_rusd', elRisk.value);
+
+    document.getElementById('uiSym').textContent = sym;
+    document.getElementById('uiMeta').textContent = `${state.stp} • ${state.sess}`;
+    const dirEl = document.getElementById('uiDir');
+    dirEl.textContent = state.dir + ' SIGNAL';
+    dirEl.className = 'badge ' + (state.dir === 'BUY' ? 'buy' : 'sell');
+    document.getElementById('uiEnt').textContent = state.ent;
+    document.getElementById('uiSL').textContent = state.sl;
+    document.getElementById('uiR1').textContent = '$' + r1.toFixed(2);
+    document.getElementById('uiR001').textContent = '$' + (r1 * minL).toFixed(2);
+
+    const tgtUsd = (state.mode === 'pct') ? (bal * rv / 100.0) : rv;
+    const rawLot = tgtUsd / r1;
+    const lot    = Math.floor((rawLot + 1e-9) / stpL) * stpL;
+    const minRiskReq = r1 * minL;
+
+    const resBox = document.getElementById('resBox');
+    const outLot = document.getElementById('outLot');
+    const outNote = document.getElementById('outNote');
+    const btnCopy = document.getElementById('btnCopy');
+
+    document.getElementById('outTgt').textContent = '$' + tgtUsd.toFixed(2);
+
+    if (lot < minL) {
+      resBox.classList.add('warn');
+      outLot.textContent = 'SKIP — OVERSHOOT';
+      const minBalNeed = (state.mode === 'pct' && rv > 0) ? Math.ceil(minRiskReq / (rv / 100.0)) : 0;
+      outNote.textContent = (minBalNeed > 0)
+        ? `Min ${minL.toFixed(2)} lot risks $${minRiskReq.toFixed(2)}. Need $${minBalNeed.toLocaleString()} balance at ${rv}%.`
+        : `Min ${minL.toFixed(2)} lot risks $${minRiskReq.toFixed(2)} (exceeds your $${tgtUsd.toFixed(2)} risk).`;
+      document.getElementById('outAct').textContent = '$' + minRiskReq.toFixed(2);
+      document.getElementById('outPct').textContent = bal > 0 ? ((minRiskReq / bal) * 100).toFixed(2) + '%' : '—';
+      btnCopy.disabled = true;
+      btnCopy.textContent = '🚫 DO NOT ENTER (RISK OVERSHOOT)';
+      currentLotStr = '';
+      document.getElementById('projGrid').innerHTML = '';
+      return;
+    }
+
+    resBox.classList.remove('warn');
+    currentLotStr = lot.toFixed(2);
+    const actUsd = lot * r1;
+    const actPct = bal > 0 ? (actUsd / bal) * 100.0 : 0;
+
+    outLot.textContent = currentLotStr + ' LOTS';
+    outNote.textContent = `Formula: $${tgtUsd.toFixed(2)} ÷ $${r1.toFixed(2)} = ${rawLot.toFixed(3)} → floored to ${currentLotStr}`;
+    document.getElementById('outAct').textContent = '$' + actUsd.toFixed(2);
+    document.getElementById('outPct').textContent = actPct.toFixed(2) + '%';
+    btnCopy.disabled = false;
+    btnCopy.textContent = '📋 COPY LOT SIZE (' + currentLotStr + ')';
+
+    const rMults = [1, 2, 3, 5, 10];
+    document.getElementById('projGrid').innerHTML = rMults.map(r =>
+      `<div class="p-cell"><small>+${r}R</small><strong>+$${(actUsd * r).toFixed(0)}</strong></div>`
+    ).join('');
+  }
+
+  document.getElementById('btnModePct').onclick = () => { state.mode = 'pct'; elRisk.value = localStorage.getItem('nex_calc_rpct') || '0.20'; renderChips(); recalc(); };
+  document.getElementById('btnModeUsd').onclick = () => { state.mode = 'usd'; elRisk.value = localStorage.getItem('nex_calc_rusd') || '20'; renderChips(); recalc(); };
+  document.querySelectorAll('#balChips .chip').forEach(c => { c.onclick = () => { elBal.value = c.dataset.bal; recalc(); }; });
+  [elBal, elRisk, elOvR1, elOvMin, elOvStep, elOvSym].forEach(el => el.addEventListener('input', recalc));
+
+  document.getElementById('btnCopy').onclick = () => {
+    if (!currentLotStr) return;
+    navigator.clipboard.writeText(currentLotStr).then(() => {
+      const b = document.getElementById('btnCopy');
+      b.textContent = '✅ COPIED: ' + currentLotStr;
+      setTimeout(() => { b.textContent = '📋 COPY LOT SIZE (' + currentLotStr + ')'; }, 1400);
+    });
+  };
+
+  renderChips();
+  recalc();
+})();
+</script>
+</body>
+</html>
